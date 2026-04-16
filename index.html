@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <title>Document</title>
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <img src="./assets/media/images/logo.png" alt="" class="logo">
+            <nav class="header__nav">
+                <ul class="header__list" @click.prevent>
+                    <li class="header__item"><a href="" @click="currentPage='home'">О нас</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='catalog'">Каталог</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='contact'">Где нас найти?</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='login'" v-if="!isAuth">Вход</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='register'"v-if="!isAuth">Регистрация</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='profile'"v-if="isAuth && !isAdmin">Личный кабинет</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='admin'" v-if="isAuth && isAdmin">Админ-панель</a></li>
+                    <li class="header__item"><a href="" @click="currentPage='cart'">Корзина</a></li>
+                    <li class="header__item"><a href="" @click="removeUser" v-if="isAuth">Выход</a></li>
+                </ul>
+            </nav>
+        </header>
+        <main class="main">
+            <section class="page" v-if="currentPage==='home'">
+                <div class="banner">
+                    <div class="text">
+                        <h2>KK Cinema</h2>
+                        <br>
+                        <span>Смотрите фильмы как KK Cinema</span>
+                    </div>
+             
+                </div>
+                <v-carousel @next="next" @prev="prev">
+                    <v-carousel-slide v-for="(slide, index) in filteredList.slice(0, 5)" :key="index" v-show="visibleSlide===index" :direction="direction">
+                        <img :src="'./assets/media/images/' + slide.image" alt="">
+                    </v-carousel-slide>
+                </v-carousel>
+               
+            </section>
+            <section class="page" v-if="currentPage==='catalog'">
+                <div class="container">
+                    <div class="filters">
+                        <button @click="filterType='Все'">все</button>
+                        <button @click="filterType='Комедия'">Комедия</button>
+                        <button @click="filterType='Фантастика'">Фантастика</button>
+                        <button @click="filterType='Приключения'">Приключения</button>
+                      </div>
+                      <button class="sort" @click="isSortMenuEnable = !isSortMenuEnable">Сортировать по: <div>{{sortType}}</div></button>
+                      <div class="filter__menu" v-if="isSortMenuEnable">
+                        <button @click="sortType='цене'">цене</button>
+                        <button @click="sortType='названию'">названию</button>
+              
+                        <button @click="sortType='популярности'">популярности</button>
+              
+                      </div>
+                      <div class="products__list">
+                        <v-product v-for="product in filter()" @add="addToCart" @detail="detail" :product="product" :key="product.id"></v-product>
+    
+                      </div>
+                </div>
+              
+          
+          
+            </section>
+            <section class="page" v-if="currentPage==='contact'">
+                <div class="map">
+                    <h2>Где нас найти?</h2>
+                    <img src="./assets/media/images/карта.jpeg" alt="">
+                    <br>
+                    <br>
+
+                    <span> <b>Наш номер: </b>  834274723</span>
+                    <br>
+                    <br>
+
+                    <span> <b>Наша почта: </b> map@gmail.ru</span>
+                    <br>
+                    <br>
+                    <span> <b>Адрес: </b>Кирова 7</span>
+
+
+                </div>
+            </section>
+            <section class="page" v-if="currentPage==='detail'">
+                <h2>Подробнее о товаре</h2>
+                <div class="detail__item" >
+                    <img :src="'./assets/media/images/' + currentProduct.image" >
+                    <span>{{currentProduct.name}}</span>
+                    <br>
+                    <br>
+
+                    <span>{{currentProduct.price}}</span>
+                    <br>
+
+                    <br>
+
+                    <span>{{currentProduct.desc}}</span>
+                    <br>
+                    <br>
+
+
+                    <div v-show="currentProduct.count >= currentProduct.max">Нет в наличии</div>
+                    
+                    <button @click="addToCart(currentProduct)">добавить</button>
+                    </div>
+                  
+            </section>
+           
+            <section class="page" v-if="currentPage==='register'">
+                <div class="container">
+                    <h2>Регистрация в Личном кабинете</h2>
+                    <form action="#" @submit.prevent="" class="form">
+                      
+                        <label for="email" class="form__label">Введите свою почту</label>
+                        <input type="text" class="form__input" v-model="formEmail" name="email" id="email"
+                            placeholder="Введите свою почту">
+                        <label for="pass" class="form__label">Введите свой пароль</label>
+                        <input type="password" class="form__input" id="pass" name="pass" v-model="formPassword"
+                            placeholder="Введите свой пароль">
+                            <label for="name" class="form__label">Введите Имя</label>
+                            <input type="text" class="form__input" id="name" name="name" placeholder="Введите Имя">
+                            <label for="sur" class="form__label">Введите Фамилию</label>
+                            <input type="text" class="form__input" id="sur" name="sur" placeholder="Введите Фамилию">
+                            <label for="otch" class="form__label">Введите Отчество</label>
+                            <input type="text" class="form__input" id="otch" name="otch" placeholder="Введите Отчество">
+                            <label for="number" class="form__label">Введите номер</label>
+                            <input type="tel" class="form__input" id="number" name="number" placeholder="Введите номер">
+                            <input type="checkbox" class="form__input" id="check" name="check" placeholder="Согласие с правилами" checked required>
+                            <label for="check">Согласие с правилами</label>
+                        <button class="form__button button" @click="addUser">Зарегистрироваться</button>
+                    </form>
+                </div>
+            </section>
+            <section class="page" v-if="currentPage==='login'">
+                <div class="container">
+                    <h2>Вход в Личный кабинет</h2>
+                    <form action="#" @submit.prevent="" class="form">
+                        <label for="email" class="form__label">Введите свою почту</label>
+                        <input type="text" class="form__input" v-model="formEmail" name="email" id="email"
+                            placeholder="Введите свою почту">
+                        <label for="pass" class="form__label">Введите свой пароль</label>
+                        <input type="password" class="form__input" id="pass" name="pass" v-model="formPassword"
+                            placeholder="Введите свой пароль">
+                        <button class="form__button button" @click="loginUser">Войти в Личный кабинет</button>
+                    </form>
+                </div>
+            </section>
+            <transition name="fade">
+                <div class="notification2" id="notif2">
+                    <p>Вы вошли в аккаунт</p>
+                    <button @click.prevent="close2">ok</button>
+                </div>
+            </transition>
+         
+            <transition name="fade">
+                <div class="notification" id="notif">
+                    <p>Товар добавлен в корзину</p>
+                    <button @click.prevent="close">OK</button>
+                </div>
+            </transition>
+            <div class="errors__block" v-if="hasErr" v-for="err in errors">
+                <p>{{err}}</p>
+                <button class="button" @click.prevent="removeErr">OK</button>
+            </div>
+            <section class="page" v-if="currentPage==='profile'">
+                <h2>Ваш Личный кабинет</h2>
+                <div class="container">
+                    <div class="user-icon">
+
+                    </div>
+                    <h3>{{currentUser.name}}</h3>
+                    <p> Lorem ipsum dolor sit amet consectetur adipisicing elit. Assumenda, consequuntur velit.
+                        Magnam,
+                        sunt illum quisquam, minus laboriosam voluptates tenetur odit laudantium voluptas eius,
+                        expedita
+                        illo suscipit ea molestias nam? Rerum?</p>
+                    <p>
+                        Список ваших заказов
+                        <br>
+                        <span v-if="zakaz.length===0">
+                            Здесь появятся ваши заказы
+                        </span> 
+                    </p>
+
+                    <div class="cart__list">
+                        <!-- <slot></slot> -->
+                        <div class="cart__item" v-for="p in zakaz" :key="p.id">
+                            <h3>Заказ </h3>
+                            <img :src="'./assets/media/images/'+p.image" alt="" class="cart__img">
+                            <span class="cart__item__name">{{p.name}}</span>
+                            <span class="cart__item__price">{{p.price}}</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+            <section class="page" v-if="currentPage==='admin'">
+                <h2>Ваша админ-панель</h2>
+                <div class="container">
+                    <div class="user-icon">
+
+                    </div>
+                    <h3>{{currentUser.name}}</h3>
+                    <p> Lorem ipsum dolor sit amet consectetur adipisicing elit. Assumenda, consequuntur velit.
+                        Magnam,
+                        sunt illum quisquam, minus laboriosam voluptates tenetur odit laudantium voluptas eius,
+                        expedita
+                        illo suscipit ea molestias nam? Rerum?</p>
+                    <p>
+                        
+                        <h3>   Редактировать товары </h3>
+                        <br>
+                   
+                    </p>
+                    
+
+                    <div class="cart__list">
+                        <!-- <slot></slot> -->
+                        <div class="cart__item" v-for="p in products" :key="p.id">
+                            <img :src="'./assets/media/images/'+p.image" alt="" class="cart__img">
+                            <span class="cart__item__name">{{p.name}}</span>
+                            <span class="cart__item__price">{{p.price}}</span>
+                            <div class="btn-admin">
+                                <a href="#popup2" >Редактировать</a>
+                            </div>
+                          
+                        </div>
+                    </div>
+                    Редактировать категории
+                    <div class="filters">
+                        <button @click="filterType='Все'">все</button>
+                        <button @click="filterType='Комедия'">Комедия</button>
+                        <button @click="filterType='Фантастика'">Фантастика</button>
+                        <button @click="filterType='Приключения'">Приключения</button>
+                        <br>
+                        <div class="edit-btn">
+                            <a  href="#popup" @click="">Добавить товар в категорию</a>
+                        </div>
+                       <div class="">     <a  @click="">Удалить содержимое категорий</a></div>
+                        <br>
+                   
+                        <select name="category" id="category-id">
+                            <option v-for="p in products" :key="p.id" value="p.name">{{p.name}}</option>
+                        </select>
+                        <br>
+                        <button  class="edit-btn">Удалить</button>
+                    </div>
+            </section>
+            <div id="popup" class="popup">
+                <a href="#header" class="popup__area"></a>
+                <div class="popup__body">
+                    <div class="popup__content">
+                        <a href="#header" class="popup__close">X</a>
+                        <div class="popup__title">
+                            Добавить товар
+                        </div>
+                        <form action="" class="popup__form">
+                            <div class="popup__container">
+                                <label for="username--id" class="form__label form__username--label">Выберите изображение товара</label>
+                                <input type="text" class="form__username" name="username" id="username--id"
+                                    placeholder="Выберите файл">
+                            </div>
+                            <div class="popup__container">
+                                <label for="username--id" class="form__label form__username--label">Введите название товара</label>
+                                <input type="text" class="form__username" name="username" id="username--id"
+                                    placeholder="Товар...">
+                            </div>
+                            <div class="popup__container">
+                                <label for="" class="form__label form__telephone--label">Введите стоимость</label>
+                                <input type="text" name="telephone" class="form__telephone" id="telephone--id"
+                                    placeholder="Стоимость...">
+                            </div>
+                            <div class="popup__container form__container-last">
+                                <button class="form__button--for-send">Отправить</button>
+                                
+
+                            </div>
+
+
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+            <div id="popup2" class="popup">
+                <a href="#header" class="popup__area"></a>
+                <div class="popup__body">
+                    <div class="popup__content">
+                        <a href="#header" class="popup__close">X</a>
+                        <div class="popup__title">
+                            Редактировать товар
+                        </div>
+                        <form action="" class="popup__form">
+                            <div class="popup__container">
+                                <label for="username--id" class="form__label form__username--label">Выберите изображение товара</label>
+                                <input type="text" class="form__username" name="username" id="username--id"
+                                    placeholder="Выберите файл">
+                            </div>
+                            <div class="popup__container">
+                                <label for="username--id" class="form__label form__username--label">Введите название товара</label>
+                                <input type="text" class="form__username" name="username" id="username--id"
+                                    placeholder="Товар...">
+                            </div>
+                            <div class="popup__container">
+                                <label for="" class="form__label form__telephone--label">Введите стоимость</label>
+                                <input type="text" name="telephone" class="form__telephone" id="telephone--id"
+                                    placeholder="Стоимость...">
+                            </div>
+                            <div class="popup__container form__container-last">
+                                <button class="form__button--for-send">Сохранить</button>
+                                
+
+                            </div>
+
+
+
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+            <section class="page" v-if="currentPage==='cart'"> 
+                <div class="container">
+                    <span>Итого {{cartPrice}}</span>
+                    <v-cart :basket="cart" @remove="removeFromCart">
+                        <div class="">Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur excepturi facere porro eum
+                          repudiandae iusto cum explicabo ratione exercitationem ducimus suscipit dolorem quis vel impedit, ad,
+                          veritatis sint. Harum, libero!</div>
+                      </v-cart>
+                      <button class="buy" v-show="cart.length >0" @click="currentPage='oform'; oform()">
+                        Оформить заказ
+                      </button>
+                </div>
+                </section>
+                
+                <section class="oform" v-if="currentPage==='oform'">
+                    <h2>ВАШ ЗАКАЗ УСПЕШНО ОФОРМЛЕН</h2>
+                    <img class="rocket" src="./assets/media/images/rocket.png" alt="">
+                    <button @click="currentPage='home'" class="edit-btn">Вернуться на главную</button>
+                </section>
+        </main>
+    </div>
+    <script src="./js/vue.global.js"></script>
+    <script src="./js/main.js" type="module"></script>
+    <script src="./js/components/v-carousel.js" type="module"></script>
+    <script src="./js/components/v-carousel-slide.js" type="module"></script>
+    <script src="./js/components/v-product.js" type="module"></script>
+    <script src="./js/components/v-cart.js" type="module"></script>
+
+
+</body>
+</html>
